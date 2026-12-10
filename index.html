@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa Draw</title>
+  <style>
+    :root {
+      --bg-top: #143628;
+      --bg-bottom: #0b2219;
+      --card: #ffffff;
+      --primary: #b91c1c;
+      --primary-hover: #991b1b;
+      --accent: #15803d;
+      --gold: #d97706;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle CSS Falling Snow */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 1rem;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-5vh) translateX(0);
+      }
+      50% {
+        transform: translateY(50vh) translateX(12px);
+      }
+      100% {
+        transform: translateY(105vh) translateX(-8px);
+      }
+    }
+
+    /* Main Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      padding: 2.25rem 2rem;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      border-top: 6px solid var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: #fef3c7;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      color: var(--primary);
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.85rem;
+      margin: 1rem 0;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 12px;
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      display: none;
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.35rem;
+    }
+
+    .error {
+      color: var(--primary);
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+
+  <div class="card">
+    <div class="badge">Christmas 2026</div>
+    <h1>Secret Santa</h1>
+    <p>Type your name below to see who you're buying a gift for this year.</p>
+    
+    <input type="text" id="nameInput" placeholder="Enter your first name..." autocomplete="off" />
+    <button onclick="revealMatch()">Reveal My Person</button>
+
+    <div id="errorMsg" class="error">Name not found! Check your spelling or ask Alex.</div>
+    
+    <div id="resultBox" class="result-box">
+      <div style="font-size: 0.85rem; color: #374151;">You are buying a gift for:</div>
+      <div id="matchName" class="result-name"></div>
+    </div>
+  </div>
+
+  <!--
+   *   *   *   *   *   *   *   *   *   *   *   *   *   *   *
+       _   _  ___     ____  _____  _____  _  __ ___  _   _  ____  _ 
+      | \ | |/ _ \   |  _ \| ____|| ____|| |/ /|_ _|| \ | |/ ___|| |
+      |  \| | | | |  | |_) |  _|  |  _|  | ' /  | | |  \| | |  _ | |
+      | |\  | |_| |  |  __/| |___ | |___ | . \  | | | |\  | |_| ||_|
+      |_| \_|\___/   |_|   |_____||_____||_|\_\|___||_| \_|\____|(_)
+
+          Santa sees everything... put the source code away!
+   *   *   *   *   *   *   *   *   *   *   *   *   *   *   *
+  -->
+  <script src="matches.js"></script>
+  <script>
+    // Generate 28 gentle snowflakes
+    const snowContainer = document.getElementById("snowContainer");
+    const flakes = ["❄", "❅", "•"];
+    for (let i = 0; i < 28; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = flakes[i % flakes.length];
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (Math.random() * 0.65 + 0.55) + "rem";
+      flake.style.opacity = (Math.random() * 0.4 + 0.2).toFixed(2);
+      flake.style.animationDuration = (Math.random() * 7 + 8) + "s";
+      flake.style.animationDelay = "-" + (Math.random() * 10) + "s";
+      snowContainer.appendChild(flake);
+    }
+
+    function revealMatch() {
+      const input = document.getElementById("nameInput").value.trim().toLowerCase();
+      const resultBox = document.getElementById("resultBox");
+      const matchName = document.getElementById("matchName");
+      const errorMsg = document.getElementById("errorMsg");
+
+      resultBox.style.display = "none";
+      errorMsg.style.display = "none";
+
+      const encodedKey = btoa(input);
+
+      if (encodedMatches[encodedKey]) {
+        matchName.textContent = atob(encodedMatches[encodedKey]);
+        resultBox.style.display = "block";
+      } else {
+        errorMsg.style.display = "block";
+      }
+    }
+
+    document.getElementById("nameInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") revealMatch();
+    });
+  </script>
+</body>
+</html>
